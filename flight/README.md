@@ -35,6 +35,21 @@ What it does, as checked by `tests/flight_check.gd`:
 
 Nose up is stick back or the Down arrow, as in a real plane. On the ground the stick also steers the nose wheel. The throttle stays where you leave it.
 
+## Help levels
+
+Same four levels as driving. Pause (Esc or Start), then press up or down to change. Starts at Noob.
+
+| Level | Help |
+|-|-|
+| Noob | Let go of the stick and the wings level and the nose holds steady. Bank stops at 45°. You can't stall. Stall horn. Sky path. |
+| Novice | Wings level and nose hold. Stall horn. Sky path. |
+| Experienced | Stall horn only. |
+| Expert | No help. |
+
+The sky path is big rings: take off, fly a loop west of the field, then line up and land. The next ring is orange. The top of the screen says which ring is next. Back to the runway starts the path again.
+
+The red STALL sign shows at every level. The level is kept in `user://settings.cfg` under `[flight]`. Code: `flight_aids.gd`, `sky_path.gd`, `stall_horn.gd`.
+
 ## Take off
 
 1. Hold RT or W until throttle shows 100 %.
@@ -47,6 +62,7 @@ Nose up is stick back or the Down arrow, as in a real plane. On the ground the s
 ```sh
 godot --headless --path . --fixed-fps 120 -s tests/flight_check.gd        # flight model
 godot --headless --path . --fixed-fps 120 -s tests/flight_scene_check.gd  # controls and readout
+godot --headless --path . --fixed-fps 120 -s tests/flight_aids_check.gd   # help levels and sky path
 ```
 
 Set `FLIGHT_TRACE=1` to print speed, height and angles every second of `flight_check.gd`.

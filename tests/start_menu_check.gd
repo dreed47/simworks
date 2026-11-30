@@ -10,6 +10,10 @@ var _step := "start"
 
 
 func _initialize() -> void:
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.pressed = true
+	_check(a.is_action_pressed("ui_accept"), "gamepad A picks a menu button")
 	_check(ProjectSettings.get_setting("application/run/main_scene") == "res://menu/start_menu.tscn",
 			"the game opens on the Drive or Fly screen")
 	_open_start()

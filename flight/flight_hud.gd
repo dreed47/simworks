@@ -1,15 +1,18 @@
 class_name FlightHud
 extends CanvasLayer
 ## Large, plain flight numbers in the bottom-left corner: speed, height, climb, throttle,
-## heading, and a red STALL warning.
+## heading, and a red STALL warning. At the top, which sky-path ring to fly through next.
 
 const KNOTS := 1.94384
 const FEET := 3.28084
 
 @export var plane: Aircraft
+## Optional.
+@export var sky_path: SkyPath
 
 var _readout: Label
 var _stall: Label
+var _path: Label
 
 
 func _ready() -> void:
@@ -29,6 +32,13 @@ func _ready() -> void:
 	hint.text = "Esc or Start: pause and main menu"
 	hint.offset_left = 30
 	hint.offset_top = 20
+	_path = _label(34, Color(1.0, 0.7, 0.3))
+	_path.anchor_left = 0.5
+	_path.anchor_right = 0.5
+	_path.offset_left = -300
+	_path.offset_right = 300
+	_path.offset_top = 20
+	_path.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _process(_delta: float) -> void:
@@ -36,6 +46,7 @@ func _process(_delta: float) -> void:
 		return
 	_readout.text = readout_text()
 	_stall.visible = plane.is_stalled()
+	_path.text = "" if sky_path == null else sky_path.status_text()
 
 
 func readout_text() -> String:

@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://camera/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://flight/flight_hud.gd" id="6"]
 [ext_resource type="Script" path="res://flight/flight_pause.gd" id="7"]
+[ext_resource type="Script" path="res://flight/flight_aids.gd" id="8"]
+[ext_resource type="Script" path="res://flight/sky_path.gd" id="9"]
 
 [node name="FlightMain" type="Node3D"]
 script = ExtResource("1")
@@ -16,9 +18,19 @@ script = ExtResource("1")
 [node name="Plane" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 470)
 
-[node name="Pilot" type="Node" parent="." node_paths=PackedStringArray("plane")]
+[node name="SkyPath" type="Node3D" parent="." node_paths=PackedStringArray("plane")]
+script = ExtResource("9")
+plane = NodePath("../Plane")
+
+[node name="FlightAids" type="Node" parent="." node_paths=PackedStringArray("plane", "sky_path")]
+script = ExtResource("8")
+plane = NodePath("../Plane")
+sky_path = NodePath("../SkyPath")
+
+[node name="Pilot" type="Node" parent="." node_paths=PackedStringArray("plane", "aids")]
 script = ExtResource("4")
 plane = NodePath("../Plane")
+aids = NodePath("../FlightAids")
 
 [node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("5")
@@ -30,9 +42,11 @@ stiffness = 4.0
 current = true
 far = 8000.0
 
-[node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("plane")]
+[node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("plane", "sky_path")]
 script = ExtResource("6")
 plane = NodePath("../Plane")
+sky_path = NodePath("../SkyPath")
 
-[node name="FlightPause" type="CanvasLayer" parent="."]
+[node name="FlightPause" type="CanvasLayer" parent="." node_paths=PackedStringArray("aids")]
 script = ExtResource("7")
+aids = NodePath("../FlightAids")
