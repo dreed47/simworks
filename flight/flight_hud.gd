@@ -1,0 +1,51 @@
+class_name FlightHud
+extends CanvasLayer
+## Large, plain flight numbers in the bottom-left corner: speed, height, climb, throttle,
+## heading, and a red STALL warning.
+
+const KNOTS := 1.94384
+const FEET := 3.28084
+
+@export var plane: Aircraft
+
+var _readout: Label
+var _stall: Label
+
+
+func _ready() -> void:
+	_readout = _label(30, Color.WHITE)
+	_readout.anchor_top = 1.0
+	_readout.anchor_bottom = 1.0
+	_readout.offset_left = 30
+	_readout.offset_top = -260
+	_stall = _label(64, Color(1.0, 0.2, 0.15))
+	_stall.text = "STALL"
+	_stall.anchor_left = 0.5
+	_stall.anchor_right = 0.5
+	_stall.offset_left = -100
+	_stall.offset_top = 120
+	_stall.visible = false
+
+
+func _process(_delta: float) -> void:
+	if plane == null:
+		return
+	_readout.text = readout_text()
+	_stall.visible = plane.is_stalled()
+
+
+func readout_text() -> String:
+	var climb := plane.linear_velocity.y * FEET * 60.0
+	return "Speed     %3d kt\nHeight   %4d ft\nClimb   %+5d ft/min\nThrottle  %3d %%\nHeading   %03d°" % [
+		roundi(plane.air_speed() * KNOTS), roundi(maxf(0.0, plane.altitude() - 1.2) * FEET),
+		roundi(climb / 10.0) * 10, roundi(plane.throttle * 100.0), roundi(plane.heading()) % 360]
+
+
+func _label(size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	add_child(label)
+	return label

@@ -2,7 +2,7 @@
 
 # Simworks
 
-Semi-realistic driving and flight sims built with Godot 4 and GDScript. The driving game is Racer. The flight game is coming.
+Semi-realistic driving and flight sims built with Godot 4 and GDScript. The driving game is Racer. The flight game is early: a small trainer plane on a test field.
 
 ## Run
 
@@ -11,6 +11,7 @@ Needs [Godot](https://godotengine.org/) 4.7 or later. A gamepad helps but isn't 
 ```sh
 godot --path . -e   # open the editor
 godot --path .      # run the game
+godot --path . res://flight/flight_main.tscn   # fly
 ```
 
 ## Layout
@@ -23,7 +24,8 @@ godot --path .      # run the game
 - `tools/glen/`: the Python script that makes the Watkins Glen short course from real maps.
 - `modes/`: game modes. `time_trial/` has the lap timer, best-lap file, lap display, course map and ghost car. `save_paths.gd` keeps tests away from your saved files.
 - `drivers/`: what controls a car: the player and the AI driver. `racing_line.gd` works out the AI's line and speeds. `learning_level.gd` sets how much the game helps you, and `track_guide.gd` draws the line and brake boards on the road.
-- `camera/`: chase camera.
+- `flight/`: the flight game. `plane.gd` is the flight model and `plane_setup.gd` holds its numbers. `field.tscn` is the test field with a runway. `pilot.gd` reads the controls. See `flight/README.md`.
+- `camera/`: chase camera, used by both games.
 - `hud/`: the gauges.
 - `debug/`: on-screen readouts and the tuning panel.
 - `tests/`: headless checks.

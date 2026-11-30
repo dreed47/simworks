@@ -1,0 +1,51 @@
+# Flight
+
+The flight game. Early: one plane, one flat field with a runway, no menu entry yet.
+
+```sh
+godot --path . res://flight/flight_main.tscn
+```
+
+## The plane
+
+A small four-seat high-wing trainer, close to a Cessna 172. `plane.gd` works out lift, drag, side force and turning moments from textbook coefficients, adds propeller thrust and gravity, and puts the plane on three sprung wheels. All numbers are in `plane_setup.gd`.
+
+What it does, as checked by `tests/flight_check.gd`:
+
+| | Plane | Real trainer |
+|-|-|-|
+| Lifts off | about 54 kt after about 200 m | 55 kt, 230-290 m |
+| Best climb | about 850 ft/min at 74 kt | 730 ft/min |
+| Top speed, level | about 113 kt | 120 kt |
+| Stall, power off | about 48 kt | 48 kt |
+
+## Controls
+
+| | Gamepad | Keyboard |
+|-|-|-|
+| Nose up / down | Left stick back / forward | Down / Up arrow |
+| Roll left / right | Left stick left / right | Left / Right arrow |
+| Rudder | Right stick left / right | A / D |
+| Throttle more / less | RT / LT (hold) | W / S (hold) |
+| Brakes | A | Space |
+| Back to the runway | Y | R |
+
+Nose up is stick back or the Down arrow, as in a real plane. On the ground the stick also steers the nose wheel. The throttle stays where you leave it.
+
+## Take off
+
+1. Hold RT or W until throttle shows 100 %.
+2. Keep straight with small stick moves left or right.
+3. At about 55 kt, pull the stick gently back. The nose rises and the plane lifts off.
+4. Hold the nose a little above the horizon. Speed about 75 kt climbs best.
+
+## Checks
+
+```sh
+godot --headless --path . --fixed-fps 120 -s tests/flight_check.gd        # flight model
+godot --headless --path . --fixed-fps 120 -s tests/flight_scene_check.gd  # controls and readout
+```
+
+Set `FLIGHT_TRACE=1` to print speed, height and angles every second of `flight_check.gd`.
+
+`Plane` is a built-in Godot type, so the plane's class is `Aircraft`.

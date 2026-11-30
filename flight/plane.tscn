@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://flight/plane.gd" id="1"]
+[ext_resource type="Script" path="res://flight/plane_look.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1.1, 1.2, 7.4)
+
+[sub_resource type="BoxShape3D" id="wing_shape"]
+size = Vector3(11, 0.15, 1.5)
+
+[sub_resource type="BoxShape3D" id="tail_shape"]
+size = Vector3(3.4, 1.4, 1.1)
+
+[node name="Plane" type="RigidBody3D"]
+script = ExtResource("1")
+linear_damp_mode = 1
+angular_damp_mode = 1
+continuous_cd = true
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 1.1)
+shape = SubResource("body_shape")
+
+[node name="Wing" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.4)
+shape = SubResource("wing_shape")
+
+[node name="Tail" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 4.65)
+shape = SubResource("tail_shape")
+
+[node name="Look" type="Node3D" parent="."]
+script = ExtResource("2")
