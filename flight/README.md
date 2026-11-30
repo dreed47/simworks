@@ -1,6 +1,7 @@
 # Flight
 
-The flight game. Early: one plane, one flat field with a runway, no menu entry yet.
+The flight game. Early: one plane, one flat field with a runway. Run the game and pick Fly,
+or skip the menu:
 
 ```sh
 godot --path . res://flight/flight_main.tscn
@@ -29,6 +30,8 @@ What it does, as checked by `tests/flight_check.gd`:
 | Throttle more / less | RT / LT (hold) | W / S (hold) |
 | Brakes | A | Space |
 | Back to the runway | Y | R |
+| Pause | Menu (Start) | Esc |
+| Main menu (while paused) | Y | Backspace |
 
 Nose up is stick back or the Down arrow, as in a real plane. On the ground the stick also steers the nose wheel. The throttle stays where you leave it.
 

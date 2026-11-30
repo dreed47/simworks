@@ -46,7 +46,7 @@ theme_override_constants/separation = 20
 [node name="Hint" type="Label" parent="Centre/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "Click one, or use arrows and Enter, or the stick and A."
+text = "Click one, or use arrows and Enter, or the stick and A.\nEscape or B goes back."
 horizontal_alignment = 1
 
 [node name="Loading" type="Label" parent="Centre/Column"]

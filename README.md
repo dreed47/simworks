@@ -10,14 +10,14 @@ Needs [Godot](https://godotengine.org/) 4.7 or later. A gamepad helps but isn't 
 
 ```sh
 godot --path . -e   # open the editor
-godot --path .      # run the game
-godot --path . res://flight/flight_main.tscn   # fly
+godot --path .      # run the game: pick Drive or Fly
+godot --path . res://flight/flight_main.tscn   # fly, skipping the menu
 ```
 
 ## Layout
 
 - `car/`: car physics and setup. `car_look.gd` puts the 3D model from `car/roadster/` on the car. `sound/` makes the engine, tire and wind sound. Only the tire skid is a recording.
-- `menu/`: the first screen, where you pick a track.
+- `menu/`: the first screen, where you pick Drive or Fly, and the track menu. Escape or B on the track menu goes back.
 - `track/`: places to drive. `track.gd` is what every track offers. `circuit.gd` builds a loop from straights and arcs in code. `blender_track.gd` loads a track made in Blender. `road_track.gd` builds a road, ground, trees and buildings from map data, for the Clarion loop.
 - `tools/blender/`: Python scripts that build and export Blender tracks and the car model.
 - `tools/clarion/`: the Python script that makes the Clarion loop data from real maps.
@@ -350,6 +350,7 @@ Useful knobs:
 | Map on/off | D-pad left        | N             |
 | Controls card | X, or Menu    | H, or Esc     |
 | Road guide on/off | –        | L             |
+| Main menu (while the controls card shows) | Y | Backspace |
 | Text readout on/off | –       | F3            |
 
 The controls card opens when a race starts, and the car waits. Press B or Enter to drive. X, H, or Esc shows it again.

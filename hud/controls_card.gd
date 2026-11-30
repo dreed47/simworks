@@ -2,7 +2,8 @@ class_name ControlsCard
 extends CanvasLayer
 ## The controller card. The track menu opens it when a race starts, and the car waits.
 ## X, H, or Esc opens it again. B, Enter, Esc, or a click closes it. The A button and
-## Space do not, so starting does not pull the handbrake.
+## Space do not, so starting does not pull the handbrake. While it shows, Y or Backspace
+## goes back to the Drive or Fly screen.
 
 const DESIGN := Vector2(1500, 780)
 const DRIVE := Color(0.45, 0.78, 1.0)
@@ -37,7 +38,7 @@ func _build() -> void:
 	_diagram.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_diagram)
 	var hint := Label.new()
-	hint.text = "Press B or Enter to drive.\nH, X, or Esc shows this again."
+	hint.text = "Press B or Enter to drive.   Y or Backspace: main menu.\nH, X, or Esc shows this again."
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -90,6 +91,10 @@ func _input(event: InputEvent) -> void:
 		if wants_open(event):
 			open()
 			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("main_menu"):
+		get_viewport().set_input_as_handled()
+		StartMenu.open_from(get_tree())
 		return
 	if wants_close(event):
 		close()

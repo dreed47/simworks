@@ -25,6 +25,10 @@ func _ready() -> void:
 	_stall.offset_left = -100
 	_stall.offset_top = 120
 	_stall.visible = false
+	var hint := _label(22, Color(1, 1, 1, 0.8))
+	hint.text = "Esc or Start: pause and main menu"
+	hint.offset_left = 30
+	hint.offset_top = 20
 
 
 func _process(_delta: float) -> void:

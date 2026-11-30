@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://flight/pilot.gd" id="4"]
 [ext_resource type="Script" path="res://camera/chase_camera.gd" id="5"]
 [ext_resource type="Script" path="res://flight/flight_hud.gd" id="6"]
+[ext_resource type="Script" path="res://flight/flight_pause.gd" id="7"]
 
 [node name="FlightMain" type="Node3D"]
 script = ExtResource("1")
@@ -32,3 +33,6 @@ far = 8000.0
 [node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("plane")]
 script = ExtResource("6")
 plane = NodePath("../Plane")
+
+[node name="FlightPause" type="CanvasLayer" parent="."]
+script = ExtResource("7")

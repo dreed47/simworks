@@ -1,0 +1,57 @@
+class_name FlightPause
+extends CanvasLayer
+## Pause screen for the flying game. Esc or the Menu (Start) button pauses and shows it.
+## B, Enter, Esc, Menu or a click carries on flying. Y or Backspace goes back to the
+## Drive or Fly screen.
+
+const INK := Color(0.95, 0.95, 0.96)
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 20
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.75)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var text := Label.new()
+	text.text = "Paused\n\nB or Enter: keep flying\nY or Backspace: main menu"
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	text.set_anchors_preset(Control.PRESET_FULL_RECT)
+	text.add_theme_font_size_override("font_size", 48)
+	text.add_theme_color_override("font_color", INK)
+	add_child(text)
+	visible = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+
+
+func close() -> void:
+	visible = false
+	get_tree().paused = false
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_echo() or not event.is_pressed():
+		return
+	if not is_open():
+		if event.is_action_pressed("pause"):
+			open()
+			get_viewport().set_input_as_handled()
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("main_menu"):
+		StartMenu.open_from(get_tree())
+	elif event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") \
+			or event.is_action_pressed("ui_accept") \
+			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B) \
+			or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		close()
