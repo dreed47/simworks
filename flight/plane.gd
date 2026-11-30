@@ -26,6 +26,8 @@ var brake := 0.0
 
 ## What the engine gives now, 0 to 1.
 var engine_level := 0.0
+## True after a crash: the engine is stopped and ignores the throttle until the plane is placed.
+var engine_out := false
 ## Angle between the nose and the path through the air, in radians. Positive nose above path.
 var angle_of_attack := 0.0
 ## Sideways angle of the airflow, in radians. Positive when the air comes from the right.
@@ -106,12 +108,16 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	state.angular_velocity = Vector3.ZERO
 	throttle = 0.0
 	engine_level = 0.0
+	engine_out = false
 	reset_physics_interpolation()
 	placed.emit.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
-	engine_level = move_toward(engine_level, clampf(throttle, 0.0, 1.0), setup.throttle_rate * delta)
+	if engine_out:
+		engine_level = 0.0
+	else:
+		engine_level = move_toward(engine_level, clampf(throttle, 0.0, 1.0), setup.throttle_rate * delta)
 	_apply_air()
 	_apply_engine()
 	_apply_gear(0, setup.nose_wheel, true, false)

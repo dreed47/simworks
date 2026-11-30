@@ -56,6 +56,13 @@ func _process(_delta: float) -> void:
 		toggle_mute()
 	if plane == null:
 		return
+	if plane.engine_out:
+		# Crashed: everything stops at once.
+		for player in [_engine_player, _prop_player, _wind_player]:
+			var quiet := PackedVector2Array()
+			quiet.resize(_frames_needed(player))
+			_push(player, quiet)
+		return
 	var speed := plane.air_speed()
 	var rpm := prop_rpm(plane.engine_level, speed)
 	var n := _frames_needed(_engine_player)

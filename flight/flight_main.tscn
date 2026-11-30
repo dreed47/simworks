@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://flight/flight_aids.gd" id="8"]
 [ext_resource type="Script" path="res://flight/sky_path.gd" id="9"]
 [ext_resource type="Script" path="res://flight/plane_sound.gd" id="10"]
+[ext_resource type="Script" path="res://flight/crash_watch.gd" id="11"]
 
 [node name="FlightMain" type="Node3D"]
 script = ExtResource("1")
@@ -27,6 +28,11 @@ sky_path = NodePath("../SkyPath")
 
 [node name="Pilot" type="Node" parent="." node_paths=PackedStringArray("plane", "aids")]
 script = ExtResource("4")
+plane = NodePath("../Plane")
+aids = NodePath("../FlightAids")
+
+[node name="CrashWatch" type="Node" parent="." node_paths=PackedStringArray("plane", "aids")]
+script = ExtResource("11")
 plane = NodePath("../Plane")
 aids = NodePath("../FlightAids")
 

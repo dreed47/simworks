@@ -37,7 +37,8 @@ func _process(delta: float) -> void:
 	var plane := get_parent() as Aircraft
 	if plane == null:
 		return
-	_propeller.rotation.z += (6.0 + 60.0 * plane.engine_level) * delta
+	if not plane.engine_out:
+		_propeller.rotation.z += (6.0 + 60.0 * plane.engine_level) * delta
 	show_controls(plane.elevator, plane.aileron, plane.rudder)
 
 
