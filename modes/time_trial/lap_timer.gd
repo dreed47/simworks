@@ -18,6 +18,8 @@ signal split(index: int, time: float, delta: float)
 signal lap_finished(time: float, delta: float, is_best: bool)
 ## Lap thrown away: the start line came round again before every checkpoint.
 signal lap_voided
+## Lap thrown away by a reset, or by changing the learning level.
+signal lap_cancelled
 
 var gates: Array[Transform3D] = []
 var half_width := 5.0
@@ -75,10 +77,13 @@ func step(from: Vector3, to: Vector3, delta: float) -> void:
 
 ## Stops the current lap without a time, such as after a reset.
 func cancel() -> void:
+	var was_running := running
 	running = false
 	lap_time = 0.0
 	next_gate = 0
 	splits.clear()
+	if was_running:
+		lap_cancelled.emit()
 
 
 ## Loads a saved best lap.

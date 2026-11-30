@@ -37,7 +37,10 @@ func _ready() -> void:
 	var timer := time_trial.timer
 	timer.split.connect(func(_i, _t, delta): _show_delta(delta))
 	timer.lap_finished.connect(_on_lap_finished)
-	timer.lap_voided.connect(func(): _show_note("Missed a checkpoint: lap not counted", SLOWER))
+	timer.lap_voided.connect(func():
+		_show_note("Lap not counted. You missed a checkpoint. Stay on the road.", SLOWER, 8.0))
+	timer.lap_cancelled.connect(func():
+		_show_note("Lap not counted. Resetting throws the lap away.", SLOWER, 8.0))
 	if ghost != null:
 		ghost.toggled.connect(_on_ghost_toggled)
 	if map != null:
