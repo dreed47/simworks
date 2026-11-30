@@ -17,6 +17,9 @@ static var track_scene: PackedScene
 ## Name of the track's start marker to begin at, for example "DetourSpawn". Empty, or a
 ## marker the track doesn't have, means the normal Spawn.
 static var start_marker := ""
+## The track menu sets this so the controls card shows before the car moves. Tests leave it
+## off, so loading this scene directly does not pause them.
+static var show_controls := false
 
 @onready var _car: Car = $Car
 @onready var _spawn: Node3D = $Track/Spawn
@@ -57,6 +60,18 @@ func _physics_process(delta: float) -> void:
 				_reset_held = -1.0
 	else:
 		_reset_held = 0.0
+
+
+## Pauses while the controls card or the tuning panel is open, and only then.
+func refresh_pause() -> void:
+	var hold := false
+	var controls := get_node_or_null("ControlsCard")
+	var tuning := get_node_or_null("TuningPanel")
+	if controls != null and controls.is_open():
+		hold = true
+	if tuning != null and tuning.is_open():
+		hold = true
+	get_tree().paused = hold
 
 
 func _snap_camera() -> void:

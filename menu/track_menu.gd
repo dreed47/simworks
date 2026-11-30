@@ -39,6 +39,7 @@ func _start(track_scene: String, start_marker: String) -> void:
 	await get_tree().process_frame
 	Main.track_scene = load(track_scene)
 	Main.start_marker = start_marker
+	Main.show_controls = true
 	var main: Node = load(MAIN_SCENE).instantiate()
 	get_tree().root.add_child(main)
 	get_tree().current_scene = main

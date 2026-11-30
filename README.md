@@ -313,8 +313,11 @@ Useful knobs:
 | Ghost car on/off | D-pad up  | G             |
 | AI car on/off | D-pad right    | I             |
 | Map on/off | D-pad left        | N             |
+| Controls card | X, or Menu    | H, or Esc     |
 | Road guide on/off | –        | L             |
 | Text readout on/off | –       | F3            |
+
+The controls card opens when a race starts, and the car waits. Press B or Enter to drive. X, H, or Esc shows it again.
 
 Units are metric: metres, kilograms, newtons. Physics runs at 120 Hz with Jolt.
 

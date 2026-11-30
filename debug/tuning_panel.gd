@@ -63,7 +63,7 @@ func _is_click_outside(event: InputEvent) -> bool:
 func toggle() -> void:
 	if not is_open():
 		_panel.visible = true
-		get_tree().paused = true
+		_hold_pause()
 		refresh()
 		_status.text = ""
 		_first_slider.grab_focus.call_deferred()
@@ -77,11 +77,20 @@ func toggle() -> void:
 func close() -> void:
 	_panel.visible = false
 	_confirm.visible = false
-	get_tree().paused = false
+	_hold_pause()
 
 
 func is_open() -> bool:
 	return _panel.visible or _confirm.visible
+
+
+## Keeps the game paused while this panel or the controls card is open.
+func _hold_pause() -> void:
+	var main := get_parent()
+	if main != null and main.has_method("refresh_pause"):
+		main.refresh_pause()
+	else:
+		get_tree().paused = is_open()
 
 
 func is_asking() -> bool:

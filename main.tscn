@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://car/car.tscn" id="3"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://drivers/learning_level.gd" id="14"]
 [ext_resource type="Script" path="res://modes/time_trial/course_map.gd" id="15"]
 [ext_resource type="Script" path="res://hud/dashboard.gd" id="16"]
+[ext_resource type="Script" path="res://hud/controls_card.gd" id="17"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -87,3 +88,6 @@ script = ExtResource("7")
 car = NodePath("../Car")
 ai = NodePath("../AiDriver")
 level = NodePath("../LearningLevel")
+
+[node name="ControlsCard" type="CanvasLayer" parent="."]
+script = ExtResource("17")

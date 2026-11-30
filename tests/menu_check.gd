@@ -51,6 +51,8 @@ func _check_game_started() -> void:
 	var track := main.get_node_or_null("Track") as Track
 	_check(track != null and track.track_id == "ridge", "game is on the practice track")
 	_check(main.get_child(0) == track, "track is the first child, so it is ready before the drivers")
+	var card = main.get_node("ControlsCard")
+	_check(card.is_open() and paused, "controls show when a race starts, and the car waits")
 
 
 func _check(ok: bool, what: String) -> void:
