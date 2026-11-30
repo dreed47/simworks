@@ -20,6 +20,7 @@ godot --path .      # run the game
 - `track/`: places to drive. `track.gd` is what every track offers. `circuit.gd` builds a loop from straights and arcs in code. `blender_track.gd` loads a track made in Blender. `road_track.gd` builds a road, ground, trees and buildings from map data, for the Clarion loop.
 - `tools/blender/`: Python scripts that build and export Blender tracks and the car model.
 - `tools/clarion/`: the Python script that makes the Clarion loop data from real maps.
+- `tools/glen/`: the Python script that makes the Watkins Glen short course from real maps.
 - `modes/`: game modes. `time_trial/` has the lap timer, best-lap file, lap display, course map and ghost car. `save_paths.gd` keeps tests away from your saved files.
 - `drivers/`: what controls a car: the player and the AI driver. `racing_line.gd` works out the AI's line and speeds. `learning_level.gd` sets how much the game helps you, and `track_guide.gd` draws the line and brake boards on the road.
 - `camera/`: chase camera.
@@ -64,6 +65,12 @@ godot --headless --path . -s tests/clarion_check.gd
 ```
 
 Checks the Clarion loop: length, gates, hills, road surface, ground near the road, closed side streets, buildings and business signs, the detour and the house on it, resets near the car, a timed lap and the car at the start. Takes about 10 s. Touches no files.
+
+```sh
+godot --headless --path . -s tests/glen_check.gd
+```
+
+Checks the Watkins Glen short course: length, gates, hills, the clockwise lap, the road surface and the car at the start. Touches no files.
 
 ```sh
 godot --headless --path . -s tests/reset_check.gd
@@ -130,6 +137,7 @@ Checks the gauges: where they sit on a 1920 x 1080 screen, the dial scales, the 
 The game starts on a menu. Pick a track with the mouse, the arrow keys and Enter, or the stick and A:
 
 - **Practice track** (Ridge, `track/ridge/ridge.tscn`): 2.6 km with hills, a blind crest and a downhill hairpin.
+- **Watkins Glen** (`track/glen/glen.tscn`): the 3.9 km short course in New York. See [Watkins Glen](#watkins-glen).
 - **Clarion loop** (`track/clarion/clarion.tscn`): 17 km of real roads round Clarion, PA. See [Clarion loop](#clarion-loop).
 
 To go back to the menu, quit and start the game again.
@@ -191,7 +199,31 @@ The data is in `track/clarion/clarion.json` (road, bridges, side streets, detour
 
 Downloads go into `CACHE_DIR` and are reused on the next run. `build_track.py` needs Python with numpy and Pillow. Without step 1, buildings come from OpenStreetMap outlines with guessed heights and flat roofs, and there are no business signs.
 
-If you export the game, add `*.bin` to the export's non-resource files, or the Clarion ground is missing.
+If you export the game, add `*.bin` to the export's non-resource files, or the Clarion and Watkins Glen ground is missing.
+
+## Watkins Glen
+
+The short course at Watkins Glen, New York, built from the real map and the real hills. The Boot is left out. The bus stop, a kink on the back straight, is in. You drive it clockwise.
+
+1. You start on the front straight. The line is about 250 m before the first corner.
+2. Turn 1 is The Ninety, a right-hander.
+3. The Esses climb away from it.
+4. The bus stop comes near the end of the next straight.
+5. The chute brings you back and skips the Boot.
+6. A fast left puts you onto the front straight again.
+
+- The road is 14 m wide, with a dashed yellow centre line and grass shoulders.
+- Trees stand back from the road, so a small slip stays on grass.
+- Splits come at 6 checkpoints, spread round the lap.
+- Tap Y to go back on the road where you are. Hold Y for 1 s to go back to the start.
+
+The data is in `track/glen/glen.json` (the road and the trees) and `track/glen/terrain.bin` (ground heights). To make them again from fresh map data:
+
+```sh
+python3 tools/glen/build_track.py CACHE_DIR
+```
+
+Needs Python with numpy and Pillow. The first run downloads the map and the hill heights into `CACHE_DIR` and reuses them after that.
 
 ## Gauges
 

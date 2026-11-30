@@ -7,6 +7,8 @@ const MAIN_SCENE := "res://main.tscn"
 const TRACKS := [
 	{"name": "Practice track", "about": "Short hill circuit. Good for learning.",
 			"scene": "res://track/ridge/ridge.tscn"},
+	{"name": "Watkins Glen", "about": "Short course in New York. Real hills, 3.9 km, seven corners. The Boot is left out.",
+			"scene": "res://track/glen/glen.tscn"},
 	{"name": "Clarion loop", "about": "Real roads round Clarion, PA: Route 68, I-80, Route 66 and Route 322. 17 km a lap.",
 			"scene": "res://track/clarion/clarion.tscn"},
 	{"name": "Clarion detour", "about": "Start just before Route 66 meets Route 322, where the detour to Ridgewood Rd turns off.",
