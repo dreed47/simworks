@@ -30,6 +30,14 @@ const ABS_RECOVER_RATE := 6.0
 const HOLD_SPEED := 0.5
 ## Share of the full brake torque the hold uses: enough for a steep street.
 const HOLD_BRAKE := 0.3
+## Rear foot-brake kept while turning, at full help and full lock. Lower swings the back out.
+const TURN_REAR_BRAKE := 0.25
+## While braking with an aid on, steering is worked out as if you were still at least this
+## fast, in m/s. Stops the wheels winding up to full lock as you slow, which hooks the car.
+const BRAKE_STEER_SPEED := 20.0
+## Share of your steering kept at a full brake with full help. The rest eases back toward
+## straight, so the nose does not hook as you slow down.
+const BRAKE_STEER_KEEP := 0.35
 
 @export var setup: CarSetup
 
@@ -117,8 +125,8 @@ func is_placing() -> bool:
 func _physics_process(delta: float) -> void:
 	var speed := forward_speed()
 
-	var lock := steer_lock(absf(speed))
-	_steer_now = move_toward(_steer_now, steer, setup.steer_rate * delta)
+	var lock := steer_lock(_steer_speed(speed))
+	_steer_now = move_toward(_steer_now, _brake_steer(), setup.steer_rate * delta)
 	var spin_help := _anti_spin(speed, delta)  # Degrees past the start; + means sliding right.
 	var full_lock := deg_to_rad(setup.max_steer_deg)
 	var angle := clampf(-_steer_now * lock - deg_to_rad(spin_help) * SPIN_STEER_GAIN * anti_spin,
@@ -130,6 +138,9 @@ func _physics_process(delta: float) -> void:
 	var rear_brake := brake * setup.brake_torque * (1.0 - setup.brake_bias_front) / 2.0
 	var brakes: Array[float] = [front_brake, front_brake, rear_brake, rear_brake]
 	_anti_lock(brakes, speed, delta)
+	# Braking with the wheel turned uses up the rear tires, and the back swings round.
+	# Ease the rear brakes while an aid is on. Straight braking is left alone.
+	_steady_rear(brakes)
 	# Brake the outer front wheel to turn the car back the other way.
 	if spin_help != 0.0:
 		var outer := 1 if spin_help > 0.0 else 0
@@ -212,6 +223,50 @@ func _anti_spin(speed: float, delta: float) -> float:
 		return 0.0
 	anti_spin_active = true
 	return signf(ahead) * past
+
+
+## Stick the wheels chase. While you brake with an aid on, it eases back toward straight.
+func _brake_steer() -> float:
+	var help := _aid_help()
+	if brake <= 0.2 or help <= 0.0:
+		return steer
+	var press := clampf((brake - 0.2) / 0.6, 0.0, 1.0)
+	return steer * lerpf(1.0, BRAKE_STEER_KEEP, press * help)
+
+
+## Speed the steering limit uses. While you brake with an aid on, it does not fall below
+## BRAKE_STEER_SPEED, so slowing down does not turn the wheels in sharper.
+func _steer_speed(speed: float) -> float:
+	var steer_speed := absf(speed)
+	if brake > 0.2 and _aid_help() > 0.0:
+		var press := clampf((brake - 0.2) / 0.6, 0.0, 1.0)
+		steer_speed = maxf(steer_speed, BRAKE_STEER_SPEED * press * _aid_help())
+	return steer_speed
+
+
+## How much the stability aids are helping, 0 to 1. ABS counts as full help.
+func _aid_help() -> float:
+	return 1.0 if abs_brakes else anti_spin
+
+
+## Drops the rear brakes while the wheel is turned or a rear tire is sliding, in proportion
+## to the help that's on (anti-spin, or full when ABS is on). Expert is unchanged.
+func _steady_rear(brakes: Array[float]) -> void:
+	var help := _aid_help()
+	if help <= 0.0:
+		return
+	var turned := clampf(absf(_steer_now), 0.0, 1.0)
+	var rear_slip := 0.0
+	for i in [2, 3]:
+		if wheels[i].on_ground:
+			rear_slip = maxf(rear_slip, wheels[i].slip_level)
+	var steer_keep := lerpf(1.0, TURN_REAR_BRAKE, help * turned)
+	var slide_keep := 1.0
+	if rear_slip > 0.7:
+		slide_keep = lerpf(1.0, 0.15, clampf((rear_slip - 0.7) / 0.5, 0.0, 1.0) * help)
+	var keep := minf(steer_keep, slide_keep)
+	brakes[2] *= keep
+	brakes[3] *= keep
 
 
 ## ABS: trims each wheel's foot-brake torque while that wheel locks. Changes brakes in place.

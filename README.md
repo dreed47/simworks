@@ -105,7 +105,7 @@ Checks the AI driver: its racing line, a clean lap of Ridge at 90 % skill, the o
 godot --headless --path . -s tests/levels_check.gd
 ```
 
-Checks the learning levels: anti-spin catches a flick, ABS stops the wheels locking, the Noob speed limit and auto-brake, the line, the brake and count-down boards, the L key, the level saving, the AI skill following the level, the Level row in the tuning panel, and the best lap keeping its level. Writes only to a temp folder.
+Checks the learning levels: anti-spin catches a flick, ABS stops the wheels locking, braking in a turn does not hook the car, the Noob speed limit and auto-brake, the line, the brake and count-down boards, the L key, the level saving, the AI skill following the level, the Level row in the tuning panel, and the best lap keeping its level. Writes only to a temp folder.
 
 ```sh
 godot --headless --path . -s tests/map_check.gd
@@ -247,6 +247,7 @@ The level sets how much the game helps you drive. Pick it in the top row of the 
 
 - Anti-spin catches the back of the car when it starts to swing out. It cuts power, brakes the outer front wheel and steers into the slide.
 - ABS eases the brakes when a wheel locks, so you can still steer.
+- With any aid on, braking while you steer eases the wheel back toward straight and eases the rear brakes, so the car slows without spinning. Expert does not do this.
 - The coloured line follows the racing line. Green: you can speed up. Yellow: ease off, a slower part is coming. Red: brake now.
 - The boards stand beside the road on the outside of the line. Start braking at the red BRAKE board.
 - L turns the line or boards off and on at any level, until you close the game.

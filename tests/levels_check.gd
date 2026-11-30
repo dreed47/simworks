@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless check for the learning levels: anti-spin catches a slide, ABS stops the wheels
-## locking, Noob's speed limit and auto-brake, the guide on the road, the level saving
-## and loading, the AI's skill following the level, the tuning panel's Level row, and the
-## best lap keeping its level.
+## locking, braking while steered does not hook the car, Noob's speed limit and auto-brake,
+## the guide on the road, the level saving and loading, the AI's skill following the level,
+## the tuning panel's Level row, and the best lap keeping its level.
 ## Writes only to a temp folder, never to the real files in user://.
 ## Run: godot --headless --path . -s tests/levels_check.gd
 
@@ -16,6 +16,7 @@ var _car: Car
 var _runs := [
 	{"test": "flick", "anti": 0.0}, {"test": "flick", "anti": 1.0},
 	{"test": "brake", "abs": false}, {"test": "brake", "abs": true},
+	{"test": "trail", "anti": 1.0, "abs": true}, {"test": "trail", "anti": 0.0, "abs": false},
 ]
 var _run := -1
 var _results := {}
@@ -23,6 +24,9 @@ var _max_slide := 0.0
 var _locked_ticks := 0
 var _brake_ticks := 0
 var _abs_seen := false
+## Heading, in radians, on the tick braking starts. The trail run uses it.
+var _brake_heading := 0.0
+var _braking := false
 var _main: Node
 
 
@@ -75,6 +79,23 @@ func _drive_run() -> bool:
 		_max_slide = maxf(_max_slide, absf(_car.slide_angle()))
 		if t < 3.0:
 			return true
+	elif run.test == "trail":
+		# Already turning at 80 km/h, then full brake with the wheel still held over.
+		# With the aids on, the nose must not hook round as the car slows.
+		if t < 1.5:
+			_car.steer = 0.7
+			_car.throttle = 0.35
+			_car.brake = 0.0
+		else:
+			if not _braking:
+				_brake_heading = _car.rotation.y
+				_braking = true
+			_car.steer = 0.7
+			_car.throttle = 0.0
+			_car.brake = 1.0
+			_max_slide = maxf(_max_slide, absf(_car.slide_angle()))
+		if t < 4.0:
+			return true
 	else:
 		# Straight at 90 km/h, then full brake with brakes strong enough to lock the wheels.
 		_car.brake = 1.0
@@ -87,10 +108,17 @@ func _drive_run() -> bool:
 			_abs_seen = _abs_seen or _car.abs_active
 		if t < 4.0:
 			return true
+	var turn := 0.0
+	if _braking:
+		turn = absf(rad_to_deg(wrapf(_car.rotation.y - _brake_heading, -PI, PI)))
 	_results[_key(run)] = {"slide": _max_slide, "locked": float(_locked_ticks) / maxi(_brake_ticks, 1),
-			"abs_seen": _abs_seen, "kmh": _car.forward_speed() * 3.6}
-	print("  %-14s max slide %5.1f deg, front locked %3.0f %% of braking, %5.1f km/h at the end" % [
-			_key(run), _max_slide, _results[_key(run)].locked * 100.0, _car.forward_speed() * 3.6])
+			"abs_seen": _abs_seen, "kmh": _car.forward_speed() * 3.6, "turn": turn}
+	if run.test == "trail":
+		print("  %-14s nose turned %5.1f deg while braking, slide %4.1f, %5.1f km/h at the end" % [
+				_key(run), turn, _max_slide, _car.forward_speed() * 3.6])
+	else:
+		print("  %-14s max slide %5.1f deg, front locked %3.0f %% of braking, %5.1f km/h at the end" % [
+				_key(run), _max_slide, _results[_key(run)].locked * 100.0, _car.forward_speed() * 3.6])
 	if _run + 1 < _runs.size():
 		_next_run()
 		return true
@@ -107,6 +135,7 @@ func _next_run() -> void:
 	_locked_ticks = 0
 	_brake_ticks = 0
 	_abs_seen = false
+	_braking = false
 	var run: Dictionary = _runs[_run]
 	_car = load("res://car/car.tscn").instantiate()
 	_car.setup = _car.setup.duplicate()  # Never change the shared roadster setup.
@@ -115,13 +144,18 @@ func _next_run() -> void:
 		_car.anti_spin = run.anti
 		# Without a front anti-roll bar the car is loose enough to spin, so the aid has work to do.
 		_car.setup.anti_roll_front = 0.0
+	elif run.test == "trail":
+		_car.anti_spin = run.anti
+		_car.abs_brakes = run.abs
+		speed = 80.0 / 3.6
 	else:
 		_car.abs_brakes = run.abs
 		_car.setup.brake_torque *= 2.0
 		speed = 90.0 / 3.6
 	_car.position = Vector3(0, 0.75, 0)
 	_flat.add_child(_car)
-	_car.drivetrain.gear = 0  # Neutral: no engine braking.
+	# Trail braking is in gear, like a real stop. The other runs coast in neutral.
+	_car.drivetrain.gear = 3 if run.test == "trail" else 0
 	_car.linear_velocity = Vector3(0, 0, -speed)
 	for wheel in _car.wheels:
 		wheel.spin = speed / _car.setup.wheel_radius
@@ -130,6 +164,8 @@ func _next_run() -> void:
 func _key(run: Dictionary) -> String:
 	if run.test == "flick":
 		return "flick anti %.1f" % run.anti
+	if run.test == "trail":
+		return "trail aid %s" % ("on" if run.abs else "off")
 	return "brake ABS %s" % ("on" if run.abs else "off")
 
 
@@ -144,6 +180,16 @@ func _check_aids() -> void:
 	_check(locks.locked > 0.5, "without ABS strong brakes lock the fronts (%.0f %%)" % (locks.locked * 100.0))
 	_check(abs_on.locked < 0.15, "ABS keeps them turning (%.0f %% locked)" % (abs_on.locked * 100.0))
 	_check(abs_on.abs_seen and not locks.abs_seen, "ABS readout shows only when ABS works")
+	# Measured: aids on, the nose turns 14 deg while stopping from a 0.7 stick. With the
+	# aid off it stays within 6 deg, because the wheels lock and the car goes straight.
+	# The old hook turned the nose 37 deg or more and was still rotating at the end.
+	var aided: Dictionary = _results["trail aid on"]
+	var raw: Dictionary = _results["trail aid off"]
+	_check(aided.turn < 22.0, "braking while steered, with the aids, turns the nose under 22 deg (%.0f)" % aided.turn)
+	_check(aided.slide < 8.0, "and the back stays in line (%.1f deg)" % aided.slide)
+	_check(aided.kmh < 15.0, "and the car nearly stops (%.0f km/h)" % aided.kmh)
+	_check(raw.turn < 12.0, "with no aids that stop stays near straight (%.0f deg)" % raw.turn)
+	_check(raw.kmh < 8.0, "and it still stops (%.0f km/h)" % raw.kmh)
 
 
 func _check_paths() -> void:
