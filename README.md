@@ -1,8 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Racer
+# Simworks
 
-Semi-realistic driving sim built with Godot 4 and GDScript.
+Semi-realistic driving and flight sims built with Godot 4 and GDScript. The driving game is Racer. The flight game is coming.
 
 ## Run
 
