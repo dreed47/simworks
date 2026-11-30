@@ -4,7 +4,8 @@ extends Node3D
 ## west, then line up with the runway to land. The next ring is bright, the rest are dim.
 ## Starts again when the plane is put back at the start.
 
-## Ring centres, in order. The runway runs north (-Z) from z 500 to z -500.
+## Ring centres, in order, in the runway frame (see set_frame). On the test field that is the
+## world: the runway runs north (-Z) from z 500 to z -500.
 const POINTS: Array[Vector3] = [
 	Vector3(0, 60, -750),       # climb out
 	Vector3(0, 120, -1250),
@@ -38,36 +39,59 @@ var next := 0
 var _rings: Array[MeshInstance3D] = []
 var _normals: Array[Vector3] = []
 var _last_side := NAN
+var _frame := Transform3D.IDENTITY
+var _mesh: TorusMesh
 
 
 func _ready() -> void:
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = RADIUS
-	mesh.outer_radius = RADIUS + 1.5
-	mesh.rings = 48
-	mesh.ring_segments = 12
-	var start := Vector3(0, 0, 470)
+	_mesh = TorusMesh.new()
+	_mesh.inner_radius = RADIUS
+	_mesh.outer_radius = RADIUS + 1.5
+	_mesh.rings = 48
+	_mesh.ring_segments = 12
+	_build()
+	if plane != null:
+		plane.placed.connect(restart)
+	restart()
+
+
+## Moves the path to a runway: frame's origin is the runway's middle at its height, and its
+## -Z runs along the runway the way the plane takes off. POINTS are given in that frame.
+func set_frame(frame: Transform3D) -> void:
+	_frame = frame
+	_build()
+	restart()
+
+
+## Centre of ring i in the world.
+func point(i: int) -> Vector3:
+	return _frame * POINTS[i]
+
+
+func _build() -> void:
+	for ring in _rings:
+		ring.free()
+	_rings.clear()
+	_normals.clear()
+	var start := _frame * Vector3(0, 0, 470)
 	for i in POINTS.size():
-		var before := start if i == 0 else POINTS[i - 1]
-		var after := POINTS[i] + (POINTS[i] - before) if i == POINTS.size() - 1 else POINTS[i + 1]
+		var before := start if i == 0 else point(i - 1)
+		var after := point(i) + (point(i) - before) if i == POINTS.size() - 1 else point(i + 1)
 		var along := (after - before).normalized()
 		_normals.append(along)
 		var ring := MeshInstance3D.new()
-		ring.mesh = mesh
+		ring.mesh = _mesh
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# A torus lies flat around its Y axis; turn Y to point along the path.
 		var side := along.cross(Vector3.UP).normalized()
 		var up := side.cross(along).normalized()
-		ring.transform = Transform3D(Basis(side, along, up), POINTS[i])
+		ring.transform = Transform3D(Basis(side, along, up), point(i))
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		ring.material_override = mat
 		add_child(ring)
 		_rings.append(ring)
-	if plane != null:
-		plane.placed.connect(restart)
-	restart()
 
 
 func restart() -> void:
@@ -98,13 +122,13 @@ func _physics_process(_delta: float) -> void:
 func track(pos: Vector3) -> void:
 	if done():
 		return
-	var side := _normals[next].dot(pos - POINTS[next])
+	var side := _normals[next].dot(pos - point(next))
 	if _last_side < 0.0 and side >= 0.0:
-		var off := (pos - POINTS[next]) - _normals[next] * side
+		var off := (pos - point(next)) - _normals[next] * side
 		if off.length() < CATCH:
 			next += 1
 			_paint()
-			_last_side = NAN if done() else _normals[next].dot(pos - POINTS[next])
+			_last_side = NAN if done() else _normals[next].dot(pos - point(next))
 			return
 	_last_side = side
 

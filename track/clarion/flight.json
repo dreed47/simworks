@@ -1,0 +1,51 @@
+{
+ "name": "Clarion from the air",
+ "origin": [
+  41.2147171,
+  -79.385633
+ ],
+ "base_height": 290.0,
+ "terrain": {
+  "cell": 40.0,
+  "x0": -12000.0,
+  "z0": -10000.0,
+  "width": 501,
+  "depth": 501,
+  "file": "flight_terrain.bin",
+  "cover_file": "flight_cover.bin",
+  "lowest": 9.47,
+  "highest": 228.87,
+  "deep": -200.0
+ },
+ "town_rect": [
+  -4880.0,
+  -3680.0,
+  630.0,
+  3830.0
+ ],
+ "cover_codes": {
+  "open": 0,
+  "woods": 1,
+  "water": 2,
+  "town": 3,
+  "field": 4
+ },
+ "runway": {
+  "name": "Clarion County Airport, runway 06/24",
+  "a": [
+   -5269.93,
+   154.35,
+   -591.27
+  ],
+  "b": [
+   -4198.3,
+   154.35,
+   -1670.08
+  ],
+  "width": 23.0,
+  "pad_width": 90.0,
+  "pad_past": 60.0,
+  "pad_bottom": 142.69
+ },
+ "credits": "Map data (c) OpenStreetMap contributors, ODbL. Heights: USGS 3DEP. Land cover: NLCD 2021, MRLC/USGS."
+}

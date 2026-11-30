@@ -42,7 +42,7 @@ func _physics_process(_delta: float) -> bool:
 	elif _ticks == 482:
 		Input.action_release("reset_car")
 	elif _ticks == 600:
-		var spawn: Vector3 = _main.get_node("Field/Spawn").global_position
+		var spawn: Vector3 = _main.get_node("World/Spawn").global_position
 		_check(_plane.global_position.distance_to(spawn) < 0.3, "reset puts it back at the start")
 		_check(_plane.throttle == 0.0, "reset closes the throttle")
 		_main.free()

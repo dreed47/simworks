@@ -1,6 +1,7 @@
 extends SceneTree
 ## Headless check for the Drive or Fly screen: two buttons, the first has focus, Drive opens
-## the track menu, Escape there comes back, Fly starts the plane, and both games' pause
+## the track menu, Escape there comes back, Fly shows Clarion or Test field (Escape comes
+## back), Test field starts the plane, and both games' pause
 ## screens go back to this screen with Backspace. Writes no files.
 ## Run: godot --headless --path . -s tests/start_menu_check.gd
 
@@ -48,11 +49,29 @@ func _process(_delta: float) -> bool:
 		"back":
 			_check(current_scene is StartMenu, "Escape on the track menu goes back")
 			current_scene.get_node("%Buttons").get_child(1).pressed.emit()
+			_next("fly_page")
+		"fly_page":
+			var buttons: Array[Node] = current_scene.get_node("%Buttons").get_children()
+			_check(buttons.size() == 2 and buttons[0].text.begins_with("Clarion")
+					and buttons[1].text.begins_with("Test field"), "Fly shows Clarion then Test field")
+			_check(buttons[0].has_focus(), "Clarion has focus")
+			_key(KEY_ESCAPE)
+			_next("fly_page_back")
+		"fly_page_back":
+			var buttons: Array[Node] = current_scene.get_node("%Buttons").get_children()
+			_check(current_scene is StartMenu and buttons[0].text.begins_with("Drive"),
+					"Escape on the Fly page goes back to Drive or Fly")
+			_check(buttons[1].has_focus(), "back on Fly, where you came from")
+			buttons[1].pressed.emit()
+			_next("fly_pick")
+		"fly_pick":
+			current_scene.get_node("%Buttons").get_child(1).pressed.emit()
 			_next("fly")
 		"fly":
 			if _frames < 8:
 				return false
-			_check(current_scene is FlightMain, "Fly starts the flying game")
+			_check(current_scene is FlightMain, "Test field starts the flying game")
+			_check(FlightMain.world_path == FlightMain.TEST_FIELD, "on the test field")
 			_check(root.get_children().filter(func(n): return n is StartMenu or n is TrackMenu).is_empty(),
 					"no menu left behind")
 			_key(KEY_ESCAPE)
