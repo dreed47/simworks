@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://flight/crash_watch.gd" id="11"]
 [ext_resource type="Script" path="res://flight/flight_map.gd" id="12"]
 [ext_resource type="Script" path="res://flight/flight_controls_card.gd" id="13"]
+[ext_resource type="Script" path="res://flight/autopilot.gd" id="14"]
 
 [node name="FlightMain" type="Node3D"]
 script = ExtResource("1")
@@ -28,10 +29,15 @@ script = ExtResource("8")
 plane = NodePath("../Plane")
 sky_path = NodePath("../SkyPath")
 
-[node name="Pilot" type="Node" parent="." node_paths=PackedStringArray("plane", "aids")]
+[node name="Autopilot" type="Node" parent="." node_paths=PackedStringArray("plane")]
+script = ExtResource("14")
+plane = NodePath("../Plane")
+
+[node name="Pilot" type="Node" parent="." node_paths=PackedStringArray("plane", "aids", "autopilot")]
 script = ExtResource("4")
 plane = NodePath("../Plane")
 aids = NodePath("../FlightAids")
+autopilot = NodePath("../Autopilot")
 
 [node name="CrashWatch" type="Node" parent="." node_paths=PackedStringArray("plane", "aids")]
 script = ExtResource("11")
@@ -52,10 +58,11 @@ stiffness = 4.0
 current = true
 far = 30000.0
 
-[node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("plane", "sky_path")]
+[node name="FlightHud" type="CanvasLayer" parent="." node_paths=PackedStringArray("plane", "sky_path", "autopilot")]
 script = ExtResource("6")
 plane = NodePath("../Plane")
 sky_path = NodePath("../SkyPath")
+autopilot = NodePath("../Autopilot")
 
 [node name="FlightPause" type="CanvasLayer" parent="." node_paths=PackedStringArray("aids")]
 script = ExtResource("7")

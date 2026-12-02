@@ -30,6 +30,7 @@ What it does, as checked by `tests/flight_check.gd`:
 | Throttle more / less | RT / LT (hold) | W / S (hold) |
 | Brakes | A | Space |
 | Back to the runway | Y | R |
+| Autopilot on / off | B | P |
 | Cockpit / chase view | D-pad right | C |
 | Sky-path rings on / off | D-pad up | L |
 | Sound on / off | D-pad down | M |
@@ -40,6 +41,10 @@ What it does, as checked by `tests/flight_check.gd`:
 | Main menu (while paused) | Y | Backspace |
 
 Nose up is stick back or the Down arrow, as in a real plane. On the ground the stick also steers the nose wheel. The throttle stays where you leave it.
+
+## Autopilot
+
+P or B holds the height and heading you have when you press it. You keep the throttle, so set the speed yourself. Holding the stick well over for a moment, a stall, or touching down turns it off; a quick nudge does not with a two-note tone. `autopilot.gd`.
 
 ## Help levels
 

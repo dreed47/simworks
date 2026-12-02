@@ -42,6 +42,7 @@ class FlightDiagram extends ControlsCard.Diagram:
 		_pair(font, 930, 390, "Brakes", "A · Space  (on the ground)", false)
 		_pair(font, 930, 480, "Rudder", "Right stick · A D", false)
 		_pair(font, 930, 570, "Controls", "X button · H", false)
+		_pair(font, 580, 620, "Autopilot", "B · P  (holds height)", true)
 		_text(font, Vector2(860, 650), "Pause", 32, INK, false)
 		_text(font, Vector2(860, 678), "Menu · Esc", 22, KEYS, false)
 		_center(font, Vector2(750, 724), "Push the stick forward (or Up arrow) to point the nose down. Pull back to climb.", 20, KEYS)

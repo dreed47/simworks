@@ -3,7 +3,8 @@ extends Node
 ## Reads the gamepad or keyboard and flies the plane. Stick and pedal inputs move smoothly,
 ## so a key press does not slam a control surface. The throttle works like a real lever:
 ## hold RT or W to push it in, LT or S to pull it out, and it stays where you leave it.
-## The help level (FlightAids) can change the stick before it reaches the plane.
+## The help level (FlightAids) can change the stick before it reaches the plane, and the
+## Autopilot flies the stick while it is on.
 
 ## How fast stick and rudder inputs follow the controls, in full travels per second.
 const CONTROL_RATE := 3.0
@@ -13,6 +14,8 @@ const THROTTLE_RATE := 0.5
 @export var plane: Aircraft
 ## Optional beginner help.
 @export var aids: FlightAids
+## Optional. While it is on it flies the stick; holding the stick well over takes over.
+@export var autopilot: Autopilot
 
 ## Smoothed stick, before the aids.
 var stick := Vector2.ZERO
@@ -32,6 +35,11 @@ func _physics_process(delta: float) -> void:
 	stick.x = move_toward(stick.x, pitch, step)
 	stick.y = move_toward(stick.y, roll, step)
 	var fly := stick if aids == null else aids.adjust(stick.x, stick.y)
+	if autopilot != null and autopilot.on:
+		# Hand it the raw stick so a hard move takes over at once.
+		var mine := autopilot.fly(pitch, roll, delta)
+		if autopilot.on:
+			fly = mine
 	plane.elevator = fly.x
 	plane.aileron = fly.y
 	plane.rudder = move_toward(plane.rudder, yaw, step)
