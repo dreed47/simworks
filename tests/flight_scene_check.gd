@@ -37,6 +37,10 @@ func _physics_process(_delta: float) -> bool:
 		_check(absf(_plane.throttle - 0.5) < 0.05, "throttle stays where it was left")
 		var text: String = _main.get_node("FlightHud").readout_text()
 		_check(text.contains("kt") and text.contains("ft"), "readout shows speed and height")
+		_check(not text.contains("Brake"), "readout has no brake line with the brake off")
+		_plane.brake = 1.0
+		_check(_main.get_node("FlightHud").readout_text().contains("Brake      ON"), "readout shows the brake on")
+		_plane.brake = 0.0
 		_check(_plane.air_speed() > 1.0, "plane rolls with power on")
 		Input.action_press("reset_car")
 	elif _ticks == 482:

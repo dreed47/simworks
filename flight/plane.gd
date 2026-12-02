@@ -36,6 +36,11 @@ var sideslip := 0.0
 var wheels_down: Array[bool] = [false, false, false]
 ## Weight on each wheel now, in N.
 var wheel_loads: Array[float] = [0.0, 0.0, 0.0]
+## Sideways push felt in the seat, in g, smoothed. 0 when a turn is flown cleanly; it moves
+## the ball on the turn gauge.
+var lateral_g := 0.0
+
+var _last_velocity := Vector3.ZERO
 
 var _place_pending := false
 var _place_target := Transform3D.IDENTITY
@@ -106,6 +111,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	state.transform = _place_target
 	state.linear_velocity = Vector3.ZERO
 	state.angular_velocity = Vector3.ZERO
+	_last_velocity = Vector3.ZERO
+	lateral_g = 0.0
 	throttle = 0.0
 	engine_level = 0.0
 	engine_out = false
@@ -123,6 +130,11 @@ func _physics_process(delta: float) -> void:
 	_apply_gear(0, setup.nose_wheel, true, false)
 	_apply_gear(1, setup.main_wheel_left, false, true)
 	_apply_gear(2, setup.main_wheel_right, false, true)
+	# Push felt in the seat: the change in velocity, plus the ground holding us up against
+	# gravity. Way of working it out from Flight Sim Starter's aircraft.gd.
+	var felt := (linear_velocity - _last_velocity) / delta + Vector3(0, 9.81, 0)
+	_last_velocity = linear_velocity
+	lateral_g = lerpf(lateral_g, felt.dot(global_basis.x) / 9.81, 0.1)
 
 
 ## Lift coefficient for an angle of attack. Straight line up to the stall, then it falls

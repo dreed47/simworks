@@ -9,7 +9,8 @@ const BODY := Color(0.93, 0.93, 0.9)
 const TRIM := Color(0.75, 0.12, 0.1)
 const DARK := Color(0.15, 0.15, 0.17)
 const METAL := Color(0.6, 0.6, 0.62)
-const GLASS := Color(0.3, 0.42, 0.55)
+## See-through, so the pilot can look out and you can see the cockpit from outside.
+const GLASS := Color(0.3, 0.42, 0.55, 0.3)
 ## How far the moving surfaces tilt at full stick, in radians (looks only).
 const AILERON_TILT := 0.35
 const ELEVATOR_TILT := 0.45
@@ -18,6 +19,15 @@ const RUDDER_TILT := 0.4
 const FIN_SWEEP := 0.5
 
 var _propeller: Node3D
+var _blades: Array[Node3D] = []
+## A faint disc shown in place of the blades from the cockpit, where fast-turning blades
+## would flicker.
+var _prop_disc: MeshInstance3D
+var _cockpit_view := false
+## Outside shapes hidden from the pilot's seat: the glass (its tint would cover the view)
+## and the cowl, which sits higher than the pilot's eyes. Cockpit draws its own cowl top.
+var _outside_only: Array[Node3D] = []
+var cockpit: Cockpit
 ## Hinges for the moving surfaces: left aileron, right aileron, elevator, rudder.
 var aileron_left: Node3D
 var aileron_right: Node3D
@@ -31,6 +41,9 @@ func _ready() -> void:
 	_build_tail()
 	_build_gear()
 	_build_propeller()
+	cockpit = Cockpit.new()
+	cockpit.name = "Cockpit"
+	add_child(cockpit)
 
 
 func _process(delta: float) -> void:
@@ -39,7 +52,24 @@ func _process(delta: float) -> void:
 		return
 	if not plane.engine_out:
 		_propeller.rotation.z += (6.0 + 60.0 * plane.engine_level) * delta
+	var spin := 0.0 if plane.engine_out else plane.engine_level
+	(_prop_disc.mesh.material as StandardMaterial3D).albedo_color.a = 0.05 + 0.15 * spin
 	show_controls(plane.elevator, plane.aileron, plane.rudder)
+
+
+## From the pilot's seat: swap the blades for a faint disc and draw the panel dials.
+func set_cockpit_view(on: bool) -> void:
+	_cockpit_view = on
+	for blade in _blades:
+		blade.visible = not on
+	_prop_disc.visible = on
+	for part in _outside_only:
+		part.visible = not on
+	cockpit.set_active(on)
+
+
+func is_cockpit_view() -> bool:
+	return _cockpit_view
 
 
 ## Tilts the surfaces like the real ones: stick back lifts the elevator, stick right lifts
@@ -53,7 +83,10 @@ func show_controls(pitch: float, roll: float, yaw: float) -> void:
 
 func _build_body() -> void:
 	# Cowl, cabin, then a long cone narrowing to the tail. Slightly taller than wide.
-	_tube(0.46, 0.56, 0.9, Vector3(0, -0.05, -2.45), BODY)
+	var cowl := _tube(0.46, 0.56, 0.9, Vector3(0, -0.05, -2.45), BODY)
+	# Its back end faces into the cabin and would block the pilot's view ahead.
+	(cowl.mesh as CylinderMesh).cap_top = false
+	_outside_only.append(cowl)
 	_tube(0.56, 0.6, 2.6, Vector3(0, 0.0, -0.7), BODY)
 	_tube(0.6, 0.16, 4.6, Vector3(0, 0.08, 2.9), BODY)
 	# Cabin roof up to the wing.
@@ -61,16 +94,17 @@ func _build_body() -> void:
 	# Windshield, leaning back, and side windows.
 	var shield := _box(Vector3(0.86, 0.05, 0.75), Vector3(0, 0.42, -1.92), GLASS)
 	shield.rotation.x = -0.75
+	_outside_only.append(shield)
 	for side in [-1.0, 1.0]:
-		_box(Vector3(0.03, 0.36, 0.75), Vector3(side * 0.6, 0.3, -1.2), GLASS)
-		_box(Vector3(0.03, 0.32, 0.65), Vector3(side * 0.6, 0.3, -0.25), GLASS)
+		_outside_only.append(_box(Vector3(0.03, 0.36, 0.75), Vector3(side * 0.6, 0.3, -1.2), GLASS))
+		_outside_only.append(_box(Vector3(0.03, 0.32, 0.65), Vector3(side * 0.6, 0.3, -0.25), GLASS))
 		# Red stripe along the side, cabin then tapering with the tail cone.
 		_bar(Vector3(side * 0.6, -0.12, -2.0), Vector3(side * 0.61, -0.12, 0.55), 0.03, 0.14, TRIM)
 		_bar(Vector3(side * 0.6, -0.12, 0.6), Vector3(side * 0.17, 0.06, 5.15), 0.03, 0.12, TRIM)
 		# Wing struts, from low on the body to under the wing.
 		_bar(Vector3(side * 0.55, -0.3, -0.5), Vector3(side * 2.7, 0.6, -0.55), 0.07, 0.15, METAL)
 	# Cowl front ring and air inlets.
-	_tube(0.4, 0.46, 0.08, Vector3(0, -0.05, -2.92), DARK)
+	_outside_only.append(_tube(0.4, 0.46, 0.08, Vector3(0, -0.05, -2.92), DARK))
 
 
 func _build_wing() -> void:
@@ -143,10 +177,28 @@ func _build_propeller() -> void:
 	spinner.rotation.x = -PI / 2.0
 	spinner.position = Vector3(0, 0, -0.17)
 	_propeller.add_child(spinner)
+	_outside_only.append(spinner)
 	for side in [-1.0, 1.0]:
 		var blade := _box(Vector3(0.88, 0.13, 0.035), Vector3(side * 0.5, 0, -0.05), DARK, _propeller)
 		blade.rotation.x = side * 0.25
 		_box(Vector3(0.1, 0.13, 0.036), Vector3(side * 0.39, 0, 0), Color(0.9, 0.75, 0.15), blade)
+		_blades.append(blade)
+	_prop_disc = MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.95
+	disc.bottom_radius = 0.95
+	disc.height = 0.01
+	var haze := StandardMaterial3D.new()
+	haze.albedo_color = Color(0.2, 0.2, 0.22, 0.1)
+	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
+	disc.material = haze
+	_prop_disc.mesh = disc
+	_prop_disc.rotation.x = PI / 2.0
+	_prop_disc.position = Vector3(0, -0.05, -3.03)
+	_prop_disc.visible = false
+	add_child(_prop_disc)
 
 
 func _hinge(at: Vector3, parent: Node3D = self) -> Node3D:
@@ -212,4 +264,7 @@ func _material(color: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = 0.6
+	if color.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m

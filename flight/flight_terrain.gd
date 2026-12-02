@@ -59,6 +59,12 @@ func fall_limit() -> float:
 	return float(data.terrain.lowest) - 40.0
 
 
+## Runway length from end to end, in m.
+func runway_length() -> float:
+	var rw: Dictionary = data.runway
+	return Vector3(rw.a[0], rw.a[1], rw.a[2]).distance_to(Vector3(rw.b[0], rw.b[1], rw.b[2]))
+
+
 func runway_top() -> float:
 	return float(data.runway.a[1])
 

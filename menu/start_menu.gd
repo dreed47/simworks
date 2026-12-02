@@ -56,6 +56,7 @@ func _pick(entry: Dictionary) -> void:
 		_show_page(entry.page)
 	elif entry.has("world"):
 		FlightMain.world_path = entry.world
+		FlightMain.show_controls = true
 		_open(FLIGHT_SCENE)
 	else:
 		_open(entry.scene)

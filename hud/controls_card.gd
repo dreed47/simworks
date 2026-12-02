@@ -20,7 +20,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_build()
-	if Main.show_controls:
+	if _starts_open():
 		open()
 	else:
 		visible = false
@@ -32,13 +32,13 @@ func _build() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(shade)
-	_diagram = Diagram.new()
+	_diagram = _make_diagram()
 	_diagram.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_diagram.offset_bottom = -120.0
 	_diagram.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_diagram)
 	var hint := Label.new()
-	hint.text = "Press B or Enter to drive.   Y or Backspace: main menu.\nH, X, or Esc shows this again."
+	hint.text = _hint_text()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -50,6 +50,19 @@ func _build() -> void:
 	hint.add_theme_constant_override("outline_size", 8)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hint)
+
+
+## Open as soon as the game starts? The flying card answers for itself.
+func _starts_open() -> bool:
+	return Main.show_controls
+
+
+func _make_diagram() -> Control:
+	return Diagram.new()
+
+
+func _hint_text() -> String:
+	return "Press B or Enter to drive.   Y or Backspace: main menu.\nH, X, or Esc shows this again."
 
 
 func is_open() -> bool:
@@ -125,6 +138,7 @@ class Diagram extends Control:
 		var font := ThemeDB.fallback_font
 		_draw_labels(font)
 		_draw_pad(font)
+		_draw_leaders(font)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -195,7 +209,7 @@ class Diagram extends Control:
 		_pill(Rect2(640, 212, 78, 24), "LB", font)
 		_pill(Rect2(812, 212, 78, 24), "RB", font)
 		_stick(Vector2(705, 330), true)
-		_stick(Vector2(820, 490), false)
+		_stick(Vector2(820, 490), _right_stick_used())
 		draw_rect(Rect2(698, 400, 18, 58), PAD)
 		draw_rect(Rect2(678, 420, 58, 18), PAD)
 		draw_rect(Rect2(698, 400, 18, 58), RIM, false, 2.0)
@@ -210,6 +224,14 @@ class Diagram extends Control:
 		draw_arc(Vector2(788, 360), 8, 0, TAU, 24, RIM, 2.0, true)
 		draw_circle(Vector2(768, 325), 12, PAD)
 		draw_arc(Vector2(768, 325), 12, 0, TAU, 24, RIM, 2.0, true)
+
+
+	func _right_stick_used() -> bool:
+		return false
+
+
+	## Lines from the buttons to their labels, and the note under the card.
+	func _draw_leaders(font: Font) -> void:
 		draw_line(Vector2(720, 178), Vector2(600, 178), LINE, 2.0)
 		draw_line(Vector2(640, 224), Vector2(600, 240), LINE, 2.0)
 		draw_line(Vector2(677, 330), Vector2(600, 330), LINE, 2.0)

@@ -428,6 +428,8 @@ The `preview_wheel` objects in the `.blend` only show the other three wheels the
 
 - Clarion loop map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, licensed [ODbL](https://opendatacommons.org/licenses/odbl/). Heights and building lidar from the USGS [3D Elevation Program](https://www.usgs.gov/3d-elevation-program), public domain. Building outlines and business places from [Overture Maps](https://overturemaps.org/), licensed [ODbL](https://opendatacommons.org/licenses/odbl/) and [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/), including building footprints by Microsoft.
 
+- Flight sim code: parts are adapted, with permission, from [Flight Sim Starter](https://github.com/mp3928482/flight-sim) by mp3928482. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 - Tire skid: "Car tire squeal skid loop" by Tom Haigh (audible-edge), from [OpenGameArt](https://opengameart.org/content/car-tire-squeal-skid-loop), licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed: pitched 25% lower, high end softened, and converted to 22 kHz mono.
 
 ## License

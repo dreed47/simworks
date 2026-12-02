@@ -74,6 +74,13 @@ func _process(_delta: float) -> bool:
 			_check(FlightMain.world_path == FlightMain.TEST_FIELD, "on the test field")
 			_check(root.get_children().filter(func(n): return n is StartMenu or n is TrackMenu).is_empty(),
 					"no menu left behind")
+			var card: FlightControlsCard = current_scene.get_node("FlightControlsCard")
+			_check(card.is_open() and paused, "flying from the menu shows the controls card")
+			_key(KEY_ENTER)
+			_next("card_closed")
+		"card_closed":
+			var card: FlightControlsCard = current_scene.get_node("FlightControlsCard")
+			_check(not card.is_open() and not paused, "Enter closes the card and flying starts")
 			_key(KEY_ESCAPE)
 			_next("fly_paused")
 		"fly_paused":

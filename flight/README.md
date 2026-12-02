@@ -30,6 +30,12 @@ What it does, as checked by `tests/flight_check.gd`:
 | Throttle more / less | RT / LT (hold) | W / S (hold) |
 | Brakes | A | Space |
 | Back to the runway | Y | R |
+| Cockpit / chase view | D-pad right | C |
+| Sky-path rings on / off | D-pad up | L |
+| Sound on / off | D-pad down | M |
+| Map on / off | D-pad left | N |
+| Numbers on / off | | F3 |
+| Controls card | X | H |
 | Pause | Menu (Start) | Esc |
 | Main menu (while paused) | Y | Backspace |
 
